@@ -1,0 +1,43 @@
+# The AI review, the second of a submission's four steps. It runs main's code alone, on a
+# schedule, on the files main's job checked and pushed to checked/pr-N, and never on a pull
+# request's own files, text or branch. The model gets pictures and words as data and no tool; its
+# answer is a fixed form, checked against a fixed list (tools/review.py), and this workflow, not
+# the model, sets the labels and writes the comment in the Gallery's own words.
+#
+# The step that holds the API key holds no GitHub token, and the steps that hold the token hold
+# no key. An error, a refusal or a timeout is a hold for the owner, never a pass.
+name: review
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: main's tree and tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the checked themes that wait for a review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: sh tools/review.sh fetch "$RUNNER_TEMP/review"
+      - name: each one to the reviewer, as data
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: sh tools/review.sh ask "$RUNNER_TEMP/review"
+      - name: each answer as labels and a comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: sh tools/review.sh say "$RUNNER_TEMP/review"

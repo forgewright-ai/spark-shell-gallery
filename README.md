@@ -62,26 +62,22 @@ are refused: `exiftool -all= FILE` or `mogrify -strip FILE` removes them. A PNG 
 plain, not interlaced. It is your own work, or work you may share under this repository's
 license.
 
-## Adding one
+## Publishing a theme
 
-1. Make the look in spark-shell: `spark-shell theme "WORDS"`, `spark-shell theme picture
-   PATH`, or by hand, and keep it with `spark-shell theme save NAME`.
-2. Copy `~/.config/spark-shell/themes/NAME/look.env` and `palette.env` into
-   `themes/NAME/`, and the picture when its wallpaper is one. In `look.env`, remove the
-   lines a shared theme never sets (`TEXT_SIZE`, `POINTER`, `DRAWING`).
-3. `python3 tools/check.py --write` checks it and writes `index.tsv`.
-4. Open a pull request with the theme and `index.tsv`, and one picture of it in use.
+A person's theme arrives as one file, `published/NAME.spark-theme`, written by
+spark-shell: settings, colors and three still pictures at most.
+[PUBLISH.md](PUBLISH.md) says how to offer one and what happens next. `themes/` and
+`wallpapers/` hold the Gallery's own ([CREDITS.md](CREDITS.md)).
 
 ## Review and releases
 
-Every pull request needs a green check and the owner's approval (`CODEOWNERS`). The check
-is main's `tools/check.py` run on the pull request's tree, so nothing of a pull request
-judges itself, and a contribution changes `themes/`, `wallpapers/` and `index.tsv` alone.
-On request, a Claude Code session reviews it against [REVIEW.md](REVIEW.md) and hands its
-review to the owner; it advises, and the owner decides. A release is a tag, `gallery-v1`,
-`gallery-v2` and on, whose message opens with `spark-shell-gallery gallery-vN`, signed
-with spark-shell's release key and made by the owner alone; `theme install` reads nothing
-else, and a spark-shell release is never taken for one.
+A submitted theme passes an automatic check, an AI review and the owner, who approves
+each one himself ([REVIEW.md](REVIEW.md)). The check is spark-shell's own `theme check`,
+at a pinned, signed tag: the Gallery keeps no second copy of the rules. A release is a
+tag, `gallery-v1`, `gallery-v2` and on, whose message opens with
+`spark-shell-gallery gallery-vN`, signed with spark-shell's release key and made by the
+owner alone, off GitHub; `theme install` reads nothing else, and a spark-shell release is
+never taken for one.
 
 ## License
 

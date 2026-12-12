@@ -1,0 +1,33 @@
+# What the next Gallery release is made of. On main, every theme is judged once more, and the
+# release's tree is built from main alone: each merged theme file is held to the sha256 main's
+# job recorded when it checked it, then unpacked by spark-shell's reader. The run prints the
+# tree's id and the list of published themes.
+#
+# It signs nothing and pushes nothing: the release key is never here. The owner's tag is made
+# off GitHub, on his word, from the same build at the same commit, and only when its tree id
+# is the one printed here.
+name: release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: true
+jobs:
+  tree:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: main's tree and tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: spark-shell at its pinned, signed tag
+        run: sh tools/spark-shell.sh "$RUNNER_TEMP/spark-shell"
+      - name: every theme judged once more
+        run: sh tools/check.sh . "$RUNNER_TEMP/spark-shell"
+      - name: the release's tree, its id and its list
+        run: sh tools/release.sh "$RUNNER_TEMP/spark-shell" | tee -a "$GITHUB_STEP_SUMMARY"
