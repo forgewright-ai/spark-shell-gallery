@@ -85,5 +85,5 @@ else, and a spark-shell release is never taken for one.
 
 ## License
 
-MIT, as spark-shell. By opening a pull request you confirm the theme or the picture is
-your own work, or that you have the right to share it under this license.
+MIT, as spark-shell, for everything but `published/`: a theme a person gives to the
+Gallery there is their own work under CC0 1.0. [LICENSE](LICENSE) holds both.
