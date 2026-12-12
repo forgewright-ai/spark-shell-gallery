@@ -56,16 +56,30 @@ def themed(name, more=None):
     return parts
 
 
-def cases():
+def shipped_jpeg(spark_shell):
+    """-> the smallest JPEG spark-shell ships, and the same with the middle of its picture data torn out:
+    its markers still read, and no decoder draws it whole."""
+    found = [os.path.join(top, f) for top, _, files in os.walk(os.path.join(spark_shell, "gallery")) for f in files if f.endswith(".jpg")]
+    with open(min(found, key=os.path.getsize), "rb") as fh:
+        whole = fh.read()
+    scan = whole.rindex(b"\xff\xda") + 64
+    return whole, whole[:scan] + bytes(len(whole) - scan - 2) + whole[-2:]
+
+
+def cases(spark_shell):
     """-> (theme's name, its parts, pass or decline, words its reason must hold)."""
     still = png(64, 36)
+    photo, torn = shipped_jpeg(spark_shell)
+    look_jpg = "FORMAT=2\nPALETTE=picture\nWALLPAPER=picture\nPICTURE=%s.jpg\nFACE=argon\n"
     noise = random.Random(1).randbytes(1200 * (1 + 3 * 1200))
     pointer = (LOOK % "pointer.png").encode() + b"POINTER=Adwaita 32\n"
     yield "dusk", themed("dusk", {"dusk-landscape-1.png": still, "dusk-portrait.png": still}), "pass", ""
     yield "fourth", themed("fourth", {"fourth-landscape-1.png": still, "fourth-portrait.png": still, "fourth-landscape-2.png": still}), "decline", "still pictures alone"
     yield "hidden", themed("hidden", {"hidden.png": png(64, 36, extra=chunk(b"tEXt", b"Comment\0taken at home"))}), "decline", "tEXt"
-    yield "bomb", themed("bomb", {"bomb.png": png(7000, 4000, rows=(b"\0" + bytes(12)) * 4)}), "decline", "drawn whole"
-    yield "cut", themed("cut", {"cut.png": png(64, 36, packed=zlib.compress(b"\0" * 6948)[:20])}), "decline", "drawn whole"
+    yield "bomb", themed("bomb", {"bomb.png": png(7000, 4000, rows=(b"\0" + bytes(12)) * 4)}), "decline", "not the ones its header says"
+    yield "cut", themed("cut", {"cut.png": png(64, 36, packed=zlib.compress(b"\0" * 6948)[:20])}), "decline", "not the ones its header says"
+    yield "photo", {"look.env": (look_jpg % "photo").encode(), "palette.env": palette(), "photo.jpg": photo}, "pass", ""
+    yield "torn", {"look.env": (look_jpg % "torn").encode(), "palette.env": palette(), "torn.jpg": torn}, "decline", "drawn whole"
     yield "heavy", themed("heavy", {"heavy.png": png(1200, 1200, rows=noise)}), "decline", "over 4 MiB"
     yield "runs", themed("runs", {"run.sh": b"#!/bin/sh\n"}), "decline", "run.sh"
     yield "nord", themed("nord"), "decline", "spark-shell's own"
@@ -84,7 +98,7 @@ def main(argv):
         return 2
     failed = 0
     with tempfile.TemporaryDirectory() as work:
-        for name, parts, want, words in cases():
+        for name, parts, want, words in cases(argv[1]):
             said = judged(theme_file(work, name, parts), argv[1], os.path.join(work, "out." + name))
             good = said.split(" ")[0] == want and words in said
             failed += not good
