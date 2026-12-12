@@ -72,7 +72,7 @@ def cases(spark_shell):
     photo, torn = shipped_jpeg(spark_shell)
     look_jpg = "FORMAT=2\nPALETTE=picture\nWALLPAPER=picture\nPICTURE=%s.jpg\nFACE=argon\n"
     noise = random.Random(1).randbytes(1200 * (1 + 3 * 1200))
-    pointer = (LOOK % "pointer.png").encode() + b"POINTER=Adwaita 32\n"
+    aimed = (LOOK % "aimed.png").encode() + b"POINTER=Adwaita 32\n"
     yield "dusk", themed("dusk", {"dusk-landscape-1.png": still, "dusk-portrait.png": still}), "pass", ""
     yield "fourth", themed("fourth", {"fourth-landscape-1.png": still, "fourth-portrait.png": still, "fourth-landscape-2.png": still}), "decline", "still pictures alone"
     yield "hidden", themed("hidden", {"hidden.png": png(64, 36, extra=chunk(b"tEXt", b"Comment\0taken at home"))}), "decline", "tEXt"
@@ -82,8 +82,8 @@ def cases(spark_shell):
     yield "torn", {"look.env": (look_jpg % "torn").encode(), "palette.env": palette(), "torn.jpg": torn}, "decline", "drawn whole"
     yield "heavy", themed("heavy", {"heavy.png": png(1200, 1200, rows=noise)}), "decline", "over 4 MiB"
     yield "runs", themed("runs", {"run.sh": b"#!/bin/sh\n"}), "decline", "run.sh"
-    yield "nord", themed("nord"), "decline", "spark-shell's own"
-    yield "pointer", themed("pointer", {"look.env": pointer}), "decline", "POINTER"
+    yield "nord", themed("nord"), "decline", "nord is a theme of spark-shell"
+    yield "aimed", themed("aimed", {"look.env": aimed}), "decline", "POINTER"
     yield "moving", themed("moving", {"moving-landscape-1.png": still, "moving-landscape-1.mp4": b"no video at all"}), "decline", "loop"
 
 
