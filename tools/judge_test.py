@@ -78,6 +78,7 @@ def cases(spark_shell):
     yield "hidden", themed("hidden", {"hidden.png": png(64, 36, extra=chunk(b"tEXt", b"Comment\0taken at home"))}), "decline", "tEXt"
     yield "bomb", themed("bomb", {"bomb.png": png(7000, 4000, rows=(b"\0" + bytes(12)) * 4)}), "decline", "not the ones its header says"
     yield "cut", themed("cut", {"cut.png": png(64, 36, packed=zlib.compress(b"\0" * 6948)[:20])}), "decline", "not the ones its header says"
+    yield "stowed", themed("stowed", {"stowed.png": png(64, 36, packed=zlib.compress((b"\0" + bytes(3 * 64)) * 36) + b"a note")}), "decline", "after its pixels"
     yield "photo", {"look.env": (look_jpg % "photo").encode(), "palette.env": palette(), "photo.jpg": photo}, "pass", ""
     yield "torn", {"look.env": (look_jpg % "torn").encode(), "palette.env": palette(), "torn.jpg": torn}, "decline", "drawn whole"
     yield "heavy", themed("heavy", {"heavy.png": png(1200, 1200, rows=noise)}), "decline", "over 4 MiB"
