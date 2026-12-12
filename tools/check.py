@@ -67,7 +67,8 @@ LOOK_KEYS = {
     "DIALOG_SPACING": lambda v: v in ("none", "groups", "rows"),
 }
 REPO_FILES = {"README.md", "REVIEW.md", "LICENSE", "index.tsv", ".gitignore", "tools/check.py", ".github/dependabot.yml",
-              ".github/CODEOWNERS", ".github/workflows/check.yml", ".github/pull_request_template.md"}
+              ".github/CODEOWNERS", ".github/workflows/check.yml", ".github/pull_request_template.md",
+              "CREDITS.md", "PUBLISH.md", "ours.tsv", ".github/workflows/submission.yml", ".github/workflows/release.yml"}
 
 
 JPEG_SOF = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
