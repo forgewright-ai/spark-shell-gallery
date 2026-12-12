@@ -17,8 +17,8 @@ The gallery is data alone, as spark-shell's `theme install` reads it (format 1):
 A picture is a PNG or a JPEG as its name says, 4 MiB at most and 7680x4320 at most, of a still
 picture's own parts alone: no metadata (EXIF, XMP, text, C2PA: a photo can carry where it was
 taken), no animation, no private chunk, nothing after its end. No SVG, GIF,
-font or script, no link, nothing executable, and nothing outside themes/ and wallpapers/ but
-the repo's own files. spark-shell checks all of it again before it keeps anything.
+font or script, no link and nothing executable. Which paths a pull request may change is the
+workflow's to say (check.yml). spark-shell checks all of it again before it keeps anything.
 """
 import hashlib
 import os
@@ -66,9 +66,6 @@ LOOK_KEYS = {
     "DIALOG_ICONS": lambda v: v in ("on", "off"),
     "DIALOG_SPACING": lambda v: v in ("none", "groups", "rows"),
 }
-REPO_FILES = {"README.md", "REVIEW.md", "LICENSE", "index.tsv", ".gitignore", "tools/check.py", ".github/dependabot.yml",
-              ".github/CODEOWNERS", ".github/workflows/check.yml", ".github/pull_request_template.md",
-              "CREDITS.md", "PUBLISH.md", "ours.tsv", ".github/workflows/submission.yml", ".github/workflows/release.yml"}
 
 
 JPEG_SOF = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
@@ -271,9 +268,6 @@ def walk():
             if stat.S_ISREG(st.st_mode):
                 if st.st_mode & 0o111 and rel != "tools/check.py":
                     raise ValueError("%s is executable" % rel)
-                top_dir = rel.split(os.sep)[0]
-                if top_dir not in ("themes", "wallpapers") and rel.replace(os.sep, "/") not in REPO_FILES:
-                    raise ValueError("%s is not a theme, a wallpaper or one of the repo's own files" % rel)
             elif not stat.S_ISDIR(st.st_mode):
                 raise ValueError("%s is not a file or a folder" % rel)
     lines, names = [], {}
