@@ -1,6 +1,7 @@
 #!/bin/sh
 # judge.sh FILE SPARK_SHELL OUT -- a theme file, NAME.spark-theme, judged in a container with no
-# network, a read-only root, no privilege and limits on time, memory and processes. SPARK_SHELL
+# network, a read-only root, no privilege and limits on time, memory and processes, as the user
+# who runs this script, so what it leaves in OUT is that user's to read and remove. SPARK_SHELL
 # is a checkout of spark-shell at a signed tag; OUT receives what tools/inside.sh leaves.
 # Prints "pass", or "decline" and why, and exits 0 or 1. A judge that does not finish declines.
 set -eu
@@ -12,9 +13,8 @@ case $name in [a-z]*) ;; *) echo "decline a theme's name is lowercase letters, d
 case $name in *[!a-z0-9-]*) echo "decline a theme's name is lowercase letters, digits and -"; exit 1 ;; esac
 tools=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$out"
-chmod 777 "$out"   # the container's user is nobody
 timeout 300 docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
-    --user 65534:65534 --memory 3g --memory-swap 3g --pids-limit 256 --cpus 2 --tmpfs /tmp:rw,size=1g,mode=1777 \
+    --user "$(id -u):$(id -g)" --memory 3g --memory-swap 3g --pids-limit 256 --cpus 2 --tmpfs /tmp:rw,size=1g,mode=1777 \
     -v "$(cd "$(dirname "$file")" && pwd)/$name.spark-theme:/in/$name.spark-theme:ro" \
     -v "$(cd "$spark_shell" && pwd):/ss:ro" -v "$tools:/tools:ro" -v "$(cd "$out" && pwd):/out" \
     "$IMAGE" sh /tools/inside.sh "$name" >/dev/null 2>&1 || :
