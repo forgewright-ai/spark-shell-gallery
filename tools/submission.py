@@ -6,6 +6,7 @@ Everything read from a pull request is data: nothing of it is imported, run or f
   submission.py claim FILES.json           the NAME and the blob's id, when the pull request adds
                                            published/NAME.spark-theme and nothing else
   submission.py stated BODY.txt            passes when the pull request's text holds the statement, ticked
+  submission.py outside LOGIN ROOT         passes when LOGIN is not an owner of published/ in ROOT's CODEOWNERS
   submission.py free NAME ROOT             passes when nothing in the catalog at ROOT goes by NAME
   submission.py waiting PULLS.json LOGIN   passes when LOGIN has three open pull requests at most
   submission.py stills DIR NAME            passes when DIR holds settings, colors and three stills at most
@@ -47,6 +48,19 @@ def stated(body):
     """The statement of .github/pull_request_template.md, ticked, on a line of its own."""
     if STATEMENT not in (line.strip().replace("[X]", "[x]", 1) for line in body.splitlines()):
         raise Refused("the statement in the pull request's text is not ticked: my own work, CC0 1.0, no one else's marks or faces")
+
+
+def owners(root):
+    """-> the logins ROOT's CODEOWNERS names for published/, or for everything."""
+    with open(os.path.join(root, ".github", "CODEOWNERS"), encoding="ascii") as fh:
+        lines = [line.split() for line in fh if not line.startswith("#")]
+    return {word[1:] for line in lines if line and line[0] in ("published/", "*") for word in line[1:] if word.startswith("@")}
+
+
+def outside(login, root):
+    """A submission is approved by the owner, who cannot approve his own: his themes are the Gallery's own."""
+    if login in owners(root):
+        raise Refused("the owner's own themes go in themes/")
 
 
 def catalog_names(root):
@@ -129,6 +143,8 @@ def main(argv):
         elif argv[1:2] == ["stated"] and len(argv) == 3:
             with open(argv[2], encoding="utf-8", errors="replace") as fh:
                 stated(fh.read())
+        elif argv[1:2] == ["outside"] and len(argv) == 4:
+            outside(argv[2], argv[3])
         elif argv[1:2] == ["free"] and len(argv) == 4:
             free(argv[2], argv[3])
         elif argv[1:2] == ["waiting"] and len(argv) == 4:

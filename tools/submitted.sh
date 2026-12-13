@@ -1,6 +1,7 @@
 #!/bin/sh
 # submitted.sh NUMBER AUTHOR FORK SPARK_SHELL OUT -- main's judgment of pull request NUMBER, by
-# AUTHOR, from a fork (true) or not. It reads the pull request through the API as data and never
+# AUTHOR (the login GitHub's API gives, never a word of the pull request's files), from a fork
+# (true) or not. It reads the pull request through the API as data and never
 # checks it out. OUT receives verdict (pass, decline or skip), reason, name, record.tsv (NAME,
 # AUTHOR and the theme file's sha256) and judged/ (what the judge left). A pull request of the
 # repository's own that offers no theme is skipped; anyone else's is declined.
@@ -27,6 +28,7 @@ name=${claim% *}
 blob=${claim#* }
 echo "$name" > "$out/name"
 
+said=$(python3 -I -B "$tools/submission.py" outside "$author" "$tools/..") || verdict decline "$said"
 gh api "repos/$REPO/pulls/$number" --jq .body > "$work/body.txt"
 said=$(python3 -I -B "$tools/submission.py" stated "$work/body.txt") || verdict decline "$said"
 said=$(python3 -I -B "$tools/submission.py" free "$name" "$tools/..") || verdict decline "$said"
