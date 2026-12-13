@@ -2,12 +2,22 @@
 
 ## The Gallery's own
 
-Made by forgewright-ai and under the MIT license, as the rest of this repository:
+Made by forgewright-ai.
 
-- Harbor, a theme (`themes/harbor`)
-- Meadowlark, a theme (`themes/meadowlark`)
-- Nightswim, a theme with its picture (`themes/nightswim`)
+Artwork, under CC BY 4.0, credited to spark-shell:
+
+- the picture of Nightswim (`themes/nightswim/nightswim.png`)
 - Tidelines, a wallpaper (`wallpapers/tidelines.png`)
+
+Settings and colors, under the MIT license, as the tools are:
+
+- Harbor (`themes/harbor`)
+- Meadowlark (`themes/meadowlark`)
+- Nightswim (`themes/nightswim`)
+
+The Gallery's own themes use palettes made for them. A color scheme that belongs to
+someone else, such as Nord, Dracula, Gruvbox or Catppuccin, stays under its makers'
+license and is credited where spark-shell ships it; nothing here relicenses one.
 
 ## Published themes
 

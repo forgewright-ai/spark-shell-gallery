@@ -58,9 +58,8 @@ wallpapers, and none of spark-shell's own: its palettes, drawings and the words 
 A PNG or a JPEG, as its name says; 4 MiB at most and 7680x4320 at most; a still
 picture's own parts alone. A photo can carry where and when it was taken, so metadata
 (EXIF, XMP, text, C2PA), animation, private chunks and anything after the picture's end
-are refused: `exiftool -all= FILE` or `mogrify -strip FILE` removes them. A PNG is saved
-plain, not interlaced. It is your own work, or work you may share under this repository's
-license.
+are refused: spark-shell's export writes pictures without them. A picture in a theme
+you publish is your own work.
 
 ## Publishing a theme
 
@@ -81,5 +80,8 @@ never taken for one.
 
 ## License
 
-MIT, as spark-shell, for everything but `published/`: a theme a person gives to the
-Gallery there is their own work under CC0 1.0. [LICENSE](LICENSE) holds both.
+Three, by what a file is. A theme a person gives to the Gallery, under `published/`, is
+their own work under CC0 1.0. The Gallery's own pictures are under CC BY 4.0, credited to
+spark-shell. Everything else, the tools and the settings and colors of the Gallery's own
+themes, is MIT, as spark-shell. [LICENSE](LICENSE) holds the three texts and
+[CREDITS.md](CREDITS.md) says which is which.
