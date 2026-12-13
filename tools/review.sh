@@ -16,6 +16,18 @@ labeled_by_main() {   # labeled_by_main N -> 0 when main's job, and no one else,
     [ "$actor" = 'github-actions[bot]' ]
 }
 
+shown() {   # shown DIR -> the checked pictures of DIR's theme as a comment's lines: only a review's pass shows them
+    shown_in=$1
+    commit=$(git -C "$shown_in/git" rev-parse FETCH_HEAD)
+    set --
+    for picture in "$shown_in"/files/*/*.png "$shown_in"/files/*/*.jpg; do
+        [ -e "$picture" ] || continue
+        set -- "$@" "https://raw.githubusercontent.com/$REPO/$commit/${picture#"$shown_in"/files/}"
+    done
+    echo
+    python3 -I -B "$tools/comment.py" pictures "$@"
+}
+
 fetch() {
     mkdir -p "$work"
     gh api "repos/$REPO/issues?state=open&labels=checked&per_page=100" \
@@ -50,6 +62,7 @@ say() {
         read -r verdict reasons < "$dir/answer"
         # shellcheck disable=SC2086  # the reasons are words from review.py's fixed list
         python3 -I -B "$tools/comment.py" review "$verdict" $reasons > "$dir/comment" || continue
+        [ "$verdict" != pass ] || shown "$dir" >> "$dir/comment"
         set -- -f "labels[]=review:$verdict"
         for reason in $reasons; do set -- "$@" -f "labels[]=reason:$reason"; done
         gh api -X POST "repos/$REPO/issues/$n/labels" "$@" > /dev/null

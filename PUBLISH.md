@@ -48,9 +48,9 @@ Follow it on your pull request:
 
 | Label | It means |
 | --- | --- |
-| `checked` | The automatic check passed. Its comment shows the pictures it checked and the contrast it measured. |
+| `checked` | The automatic check passed. Its comment says the contrast it measured and links to the files it checked. |
 | `declined` | The automatic check declined it. Its comment says why. Push a fixed file to the same pull request and it is checked again. |
-| `review:pass` | The AI review found nothing against it. The owner looks next. |
+| `review:pass` | The AI review found nothing against it, and its comment shows the pictures. The owner looks next. |
 | `review:hold` | The AI review could not decide. The owner looks and decides. |
 | `review:decline` | The AI review declined it, with the reasons. |
 
