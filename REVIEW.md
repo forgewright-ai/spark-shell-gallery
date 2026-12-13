@@ -18,7 +18,8 @@ workflow, so its answer is never trusted.
   network, a read-only root, no privilege, and limits on time, memory and processes. Each
   picture is then drawn whole by a decoder in that container.
 - A pass pushes the checked files to the branch `checked/pr-N` and sets the label
-  `checked`. Anything else sets `declined` with the reason. A push to the pull request
+  `checked`. Its comment links to that branch and shows no picture: nobody has looked at
+  them yet. The pictures are shown in the pull request only with the review's pass. Anything else sets `declined` with the reason. A push to the pull request
   takes every label off, and the check runs again.
 
 ## 2. The AI review
@@ -45,8 +46,9 @@ owner's changes it.
 
 ## 3. The owner
 
-The owner looks at every theme labeled `review:pass` or `review:hold`: the pictures in the
-check's comment, the measured contrast, the reasons. He approves by merging the pull
+The owner looks at every theme labeled `review:pass` or `review:hold`: the pictures (in the
+review's comment after a pass, on the branch `checked/pr-N` after a hold), the measured
+contrast, the reasons. He approves by merging the pull
 request himself, at the head the check's comment names. No label is his approval, and no
 one merges a submission for him. `CODEOWNERS` names him for `published/`.
 

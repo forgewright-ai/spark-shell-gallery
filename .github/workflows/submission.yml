@@ -85,8 +85,6 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write   # one branch, checked/pr-N; a ruleset keeps this token off every other ref
-    outputs:
-      commit: ${{ steps.push.outputs.commit }}
     steps:
       - name: main's tree and tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
@@ -98,13 +96,12 @@ jobs:
           name: judged
           path: ${{ runner.temp }}/out
       - name: pushed to checked/pr-N
-        id: push
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           NUMBER: ${{ needs.judge.outputs.number }}
           HEAD: ${{ needs.judge.outputs.head }}
-        run: echo "commit=$(sh tools/checked.sh "$RUNNER_TEMP/out" "$NUMBER" "$HEAD")" >> "$GITHUB_OUTPUT"
+        run: sh tools/checked.sh "$RUNNER_TEMP/out" "$NUMBER" "$HEAD"
   label:
     needs: [judge, checked]
     if: always() && needs.judge.result == 'success' && (needs.judge.outputs.verdict == 'decline' || needs.checked.result == 'success')
@@ -127,7 +124,6 @@ jobs:
           REASON: ${{ needs.judge.outputs.reason }}
           NAME: ${{ needs.judge.outputs.name }}
           CONTRAST: ${{ needs.judge.outputs.contrast }}
-          COMMIT: ${{ needs.checked.outputs.commit }}
         run: sh tools/answer.sh
   stale:
     if: github.event_name == 'pull_request_target' && github.event.action == 'synchronize'
