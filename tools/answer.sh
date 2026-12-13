@@ -18,5 +18,12 @@ else
     label=declined
     python3 -I -B "$tools/comment.py" declined "$REASON" > comment
 fi
+had=$(gh api "repos/$REPO/issues/$NUMBER/labels" --jq '.[].name' | grep -Ex 'checked|declined|(review|reason):[a-z-]+' || :)
+# checked before and checked again (the pull request's text was edited, its file was not): said
+# once already, and its review stands. A decline is said each time: its reason may be another
+if [ "$label" = checked ] && printf '%s\n' "$had" | grep -qx checked; then echo "the answer stands: checked"; exit 0; fi
+for old in $had; do   # another answer than before: what the earlier one and its review said comes off
+    gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/$old" > /dev/null
+done
 gh api -X POST "repos/$REPO/issues/$NUMBER/labels" -f "labels[]=$label" > /dev/null
 gh api -X POST "repos/$REPO/issues/$NUMBER/comments" -F body=@comment > /dev/null
