@@ -60,6 +60,9 @@ only when `git write-tree` gives the id the run printed.
     sh tools/spark-shell.sh ../spark-shell-pinned
     sh tools/release.sh ../spark-shell-pinned      # prints "tree ID": compare it with the run's
 
+The release's tree lives in its tag alone. It is never merged back: main's `published/`
+holds theme files and nothing else, and the build stops on anything else it finds there.
+
 A theme taken down is removed from `published/` by a pull request of the owner's; the next
 release's tree no longer holds it.
 
