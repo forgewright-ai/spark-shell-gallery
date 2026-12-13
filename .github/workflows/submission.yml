@@ -1,0 +1,160 @@
+# The job that judges a submitted theme, and the only one whose answer is trusted. It runs main's
+# copy of this file and main's tools, after the pull request's own check ends. The submission is
+# fetched through the API as data: it is never checked out and nothing of it runs.
+#
+#   judge    reads the pull request, runs spark-shell's "theme check" in a container with no
+#            network. Read-only token.
+#   checked  takes the judge's output, never the pull request, and pushes it to checked/pr-N
+#            and nowhere else, for the reviewers to look at.
+#   label    says the answer: the label checked or declined, and a comment in the Gallery's words.
+#   stale    a push to the pull request takes every label off: what was checked is not what is
+#            there now.
+#   closed   a pull request closed without a merge loses its checked branch.
+#
+# No label is the owner's approval. His merge and his signed tag are.
+name: submission
+on:
+  workflow_run:   # zizmor: ignore[dangerous-triggers] it runs main's code alone; the pull request is read as data through the API and never checked out
+    workflows: [check]
+    types: [completed]
+  pull_request_target:   # zizmor: ignore[dangerous-triggers] stale and closed check out nothing and run nothing of the pull request
+    types: [synchronize, closed]
+permissions: {}
+jobs:
+  judge:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      number: ${{ steps.find.outputs.number }}
+      head: ${{ steps.find.outputs.head }}
+      verdict: ${{ steps.judge.outputs.verdict }}
+      reason: ${{ steps.judge.outputs.reason }}
+      name: ${{ steps.judge.outputs.name }}
+      contrast: ${{ steps.judge.outputs.contrast }}
+    steps:
+      - name: main's tree and tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the open pull request whose head the check ran on
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh api "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq '[.[] | select(.head.sha == env.HEAD)][0] // empty | "number=\(.number)", "author=\(.user.login)", "fork=\(.head.repo.full_name != env.REPO)"' > found
+          grep -Ex 'number=[0-9]+|author=[A-Za-z0-9-]+(\[bot\])?|fork=(true|false)' found >> "$GITHUB_OUTPUT" || echo "no open pull request is at this head"
+          echo "head=$HEAD" >> "$GITHUB_OUTPUT"
+      - name: spark-shell at its pinned, signed tag
+        if: steps.find.outputs.number != ''
+        run: sh tools/spark-shell.sh "$RUNNER_TEMP/spark-shell"
+      - name: the judgment
+        id: judge
+        if: steps.find.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ steps.find.outputs.number }}
+          AUTHOR: ${{ steps.find.outputs.author }}
+          FORK: ${{ steps.find.outputs.fork }}
+        run: |
+          sh tools/submitted.sh "$NUMBER" "$AUTHOR" "$FORK" "$RUNNER_TEMP/spark-shell" "$RUNNER_TEMP/out"
+          {
+            echo "verdict=$(cat "$RUNNER_TEMP/out/verdict")"
+            echo "reason=$(tr -cd 'A-Za-z0-9 .,:_-' < "$RUNNER_TEMP/out/reason" | cut -c1-200)"
+            echo "name=$(tr -cd 'a-z0-9-' < "$RUNNER_TEMP/out/name" 2>/dev/null || :)"
+            echo "contrast=$(tr -cd '0-9. ' < "$RUNNER_TEMP/out/judged/contrast" 2>/dev/null || :)"
+          } >> "$GITHUB_OUTPUT"
+      - name: what the judge passed, for the next job
+        if: steps.judge.outputs.verdict == 'pass'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: judged
+          path: ${{ runner.temp }}/out
+          retention-days: 1
+  checked:
+    needs: judge
+    if: needs.judge.outputs.verdict == 'pass'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write   # one branch, checked/pr-N; a ruleset keeps this token off every other ref
+    outputs:
+      commit: ${{ steps.push.outputs.commit }}
+    steps:
+      - name: main's tree and tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the judge's output
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
+        with:
+          name: judged
+          path: ${{ runner.temp }}/out
+      - name: pushed to checked/pr-N
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ needs.judge.outputs.number }}
+          HEAD: ${{ needs.judge.outputs.head }}
+        run: echo "commit=$(sh tools/checked.sh "$RUNNER_TEMP/out" "$NUMBER" "$HEAD")" >> "$GITHUB_OUTPUT"
+  label:
+    needs: [judge, checked]
+    if: always() && needs.judge.result == 'success' && (needs.judge.outputs.verdict == 'decline' || needs.checked.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: main's tree and tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the label and the comment, when the pull request is still at the head that was judged
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ needs.judge.outputs.number }}
+          HEAD: ${{ needs.judge.outputs.head }}
+          VERDICT: ${{ needs.judge.outputs.verdict }}
+          REASON: ${{ needs.judge.outputs.reason }}
+          NAME: ${{ needs.judge.outputs.name }}
+          CONTRAST: ${{ needs.judge.outputs.contrast }}
+          COMMIT: ${{ needs.checked.outputs.commit }}
+        run: sh tools/answer.sh
+  stale:
+    if: github.event_name == 'pull_request_target' && github.event.action == 'synchronize'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: every label of the check and the review comes off
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/$REPO/issues/$NUMBER/labels" --jq '.[].name' | grep -Ex 'checked|declined|(review|reason):[a-z-]+' | while read -r label; do
+            gh api -X DELETE "repos/$REPO/issues/$NUMBER/labels/$label" > /dev/null
+          done
+  closed:
+    if: github.event_name == 'pull_request_target' && github.event.action == 'closed' && !github.event.pull_request.merged
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write   # to remove checked/pr-N
+    steps:
+      - name: its checked branch goes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api -X DELETE "repos/$REPO/git/refs/heads/checked/pr-$NUMBER" > /dev/null 2>&1 || echo "no checked branch"

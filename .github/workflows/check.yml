@@ -1,13 +1,17 @@
-# the gallery's check: every theme and wallpaper is data alone, as spark-shell's theme
-# install reads it, and index.tsv names the tree as it is. On a pull request main's own
-# check.py judges the pull request's tree: nothing of the pull request runs, so a change to
-# tools/ or .github/ cannot pass its own check. A pull request from anyone but the owner
-# changes data alone. A fork's pull request runs with a read-only token and no secret.
+# The catalog's check, on a pull request and on main: every theme is judged by spark-shell's own
+# checks, at a pinned, signed tag, in a container with no network, and index.tsv is held to the
+# tree. main's tools judge the pull request's tree as data.
+#
+# On a pull request this job only advises. It runs the pull request's own copy of this file, so
+# a submitter can change it, and its answer is never trusted: the job that labels a submission
+# is submission.yml, which runs from main. A fork's pull request runs here with a read-only token
+# and no secret.
 name: check
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, edited]   # edited: ticking the statement starts the check again
 permissions:
   contents: read
 concurrency:
@@ -15,10 +19,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - name: main's tree, the check that judges
+      - name: main's tree, whose tools judge
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
@@ -28,18 +32,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
           path: tree
-          fetch-depth: 0
           persist-credentials: false
-      - name: the data check and the index, by main's check.py
-        run: python3 -I -B base/tools/check.py --root tree
-      - name: a pull request from anyone but the owner changes data alone
-        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'wellingtongranja'
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+      - name: spark-shell at its pinned, signed tag
+        run: sh base/tools/spark-shell.sh "$RUNNER_TEMP/spark-shell"
+      - name: every theme by spark-shell's checks, and the index
+        run: sh base/tools/check.sh tree "$RUNNER_TEMP/spark-shell"
+      - name: the judge and main's judgment held to their word, by this tree's own tools (main, and a pull request of the repository's own)
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
-          outside=$(git -C tree diff --name-only "$BASE" HEAD -- . ':!themes/' ':!wallpapers/' ':!index.tsv')
-          if [ -n "$outside" ]; then
-            echo "check: a contribution changes themes/, wallpapers/ and index.tsv alone; this one changes:"
-            printf '%s\n' "$outside"
-            exit 1
-          fi
+          python3 -I -B tree/tools/judge_test.py "$RUNNER_TEMP/spark-shell"
+          python3 -I -B tree/tools/submitted_test.py "$RUNNER_TEMP/spark-shell"
+      - name: a pull request from a fork adds one theme file and nothing else
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/$REPO/pulls/$NUMBER/files?per_page=2" > "$RUNNER_TEMP/files.json"
+          python3 -I -B base/tools/submission.py claim "$RUNNER_TEMP/files.json"

@@ -1,6 +1,7 @@
-One theme or one wallpaper:
+A theme for the Gallery is one file, `published/NAME.spark-theme`, as spark-shell writes it
+("publish to the Gallery" in Home, or `spark-shell theme export NAME spark-theme`).
 
-- [ ] `python3 tools/check.py --write` passes, and `index.tsv` is in this pull request
-- [ ] The picture is my own work, or its source and license are named here: ...
-- [ ] The picture has no metadata, no recognizable person and no logo
-- [ ] A screenshot of it in use is attached
+- [ ] This theme is my own work, I give it to the public domain under CC0 1.0, and it shows no one else's marks or faces.
+
+My GitHub name is shown as its author. [PUBLISH.md](https://github.com/forgewright-ai/spark-shell-gallery/blob/main/PUBLISH.md)
+says what happens next.
