@@ -35,6 +35,11 @@ sets `review:` and `reason:` labels and writes the comment, in the Gallery's own
 (`tools/comment.py`). Nothing the model or the submission wrote is copied into it. A
 refusal, an error, a timeout or an answer that does not fit the form is a hold.
 
+The workflow reviews five themes a run at most, once an hour: that is its ceiling. What it
+may spend is capped where the key lives: a workspace of its own in the Anthropic Console,
+with a monthly spend limit the owner sets. A request the API refuses, for that limit or any
+other reason, is a hold like every failed call.
+
 The reviewer's model is named once, `MODEL` in `tools/review.py`; a pull request of the
 owner's changes it.
 
