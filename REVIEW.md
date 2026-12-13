@@ -38,8 +38,9 @@ refusal, an error, a timeout or an answer that does not fit the form is a hold.
 
 The workflow reviews five themes a run at most, once an hour: that is its ceiling. What it
 may spend is capped where the key lives: a workspace of its own in the Anthropic Console,
-with a monthly spend limit the owner sets. A request the API refuses, for that limit or any
-other reason, is a hold like every failed call.
+with a spend limit of $5 a month, set by the owner on 2026-12-13. A request the API
+refuses, for that limit or any other reason, is a hold like every failed call, so late in
+a busy month reviews may turn into holds until the month ends or the owner raises it.
 
 The reviewer's model is named once, `MODEL` in `tools/review.py`; a pull request of the
 owner's changes it.
