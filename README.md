@@ -85,5 +85,8 @@ else, and a spark-shell release is never taken for one.
 
 ## License
 
-MIT, as spark-shell, for everything but `published/`: a theme a person gives to the
-Gallery there is their own work under CC0 1.0. [LICENSE](LICENSE) holds both.
+Three, by what a file is. A theme a person gives to the Gallery, under `published/`, is
+their own work under CC0 1.0. The Gallery's own pictures are under CC BY 4.0, credited to
+spark-shell. Everything else, the tools and the settings and colors of the Gallery's own
+themes, is MIT, as spark-shell. [LICENSE](LICENSE) holds the three texts and
+[CREDITS.md](CREDITS.md) says which is which.
