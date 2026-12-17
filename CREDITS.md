@@ -8,6 +8,9 @@ Artwork, under CC BY 4.0, credited to spark-shell:
 
 - the picture of Nightswim (`themes/nightswim/nightswim.png`)
 - Tidelines, a wallpaper (`wallpapers/tidelines.png`)
+- Cinematic Worlds, an exhibition on the branch `exhibitions`: the still and moving
+  pictures of Atlas Awakening, The Sounding Gate, Mars Conquest, The Pilgrim's Vow and
+  The Late Edition (`works/` and `posters/`)
 
 Settings and colors, under the MIT license, as the tools are:
 

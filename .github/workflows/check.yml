@@ -37,12 +37,13 @@ jobs:
         run: sh base/tools/spark-shell.sh "$RUNNER_TEMP/spark-shell"
       - name: every theme by spark-shell's checks, and the index
         run: sh base/tools/check.sh tree "$RUNNER_TEMP/spark-shell"
-      - name: the judge and main's judgment held to their word, by this tree's own tools (main, and a pull request of the repository's own)
+      - name: the judge and main's judgment held to their word, by this tree's own tools and pin (main, and a pull request of the repository's own)
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
-          python3 -I -B tree/tools/judge_test.py "$RUNNER_TEMP/spark-shell"
-          python3 -I -B tree/tools/submitted_test.py "$RUNNER_TEMP/spark-shell"
-          python3 -I -B tree/tools/exhibition_test.py "$RUNNER_TEMP/spark-shell"
+          sh tree/tools/spark-shell.sh "$RUNNER_TEMP/pinned"
+          python3 -I -B tree/tools/judge_test.py "$RUNNER_TEMP/pinned"
+          python3 -I -B tree/tools/submitted_test.py "$RUNNER_TEMP/pinned"
+          python3 -I -B tree/tools/exhibition_test.py "$RUNNER_TEMP/pinned"
       - name: a pull request from a fork adds one theme file and nothing else
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
         env:

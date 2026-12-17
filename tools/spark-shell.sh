@@ -3,8 +3,8 @@
 # The tag must be the commit named and signed by the release key in tools/allowed-signers, or
 # nothing is checked out. Move TAG and COMMIT together, in a pull request of the owner's.
 set -eu
-TAG=v0.219
-COMMIT=57eb96cd5762d1ec4de4ccb150257c4e459a9cc8
+TAG=v0.224.4
+COMMIT=9249d53166cf8e01b5a25a331c47ee9df1325fc2
 dir=$1
 signers=$(cd "$(dirname "$0")" && pwd)/allowed-signers
 git init -q "$dir"
