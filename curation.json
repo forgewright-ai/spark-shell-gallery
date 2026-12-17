@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "exhibitions": [
+    {
+      "id": "cinematic-worlds",
+      "title": "Cinematic Worlds",
+      "note": "Original illustrated environments, each drawn for landscape and portrait screens.",
+      "status": "open",
+      "works": [
+        "atlas-awakening",
+        "the-sounding-gate",
+        "mars-conquest",
+        "the-pilgrims-vow",
+        "the-late-edition"
+      ],
+      "authors": "spark-shell"
+    }
+  ]
+}

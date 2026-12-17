@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "atlas-awakening",
+  "title": "Atlas Awakening",
+  "media": "cinematic",
+  "variants": {
+    "dark": {
+      "theme": "atlas-awakening",
+      "portrait": "atlas-awakening-portrait.jpg",
+      "panels": {
+        "2": [{"landscape": "atlas-awakening-landscape-1.jpg"}, {"landscape": "atlas-awakening-landscape-2.jpg"}]
+      }
+    }
+  }
+}
