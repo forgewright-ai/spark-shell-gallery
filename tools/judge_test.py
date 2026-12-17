@@ -85,7 +85,7 @@ def cases(spark_shell):
     yield "runs", themed("runs", {"run.sh": b"#!/bin/sh\n"}), "decline", "run.sh"
     yield "nord", themed("nord"), "decline", "nord is a theme of spark-shell"
     yield "aimed", themed("aimed", {"look.env": aimed}), "decline", "POINTER"
-    yield "moving", themed("moving", {"moving-landscape-1.png": still, "moving-landscape-1.mp4": b"no video at all"}), "decline", "loop"
+    yield "moving", themed("moving", {"moving-landscape-1.png": still, "moving-landscape-1.mp4": b"no video at all"}), "decline", "a shared theme holds still ones"
 
 
 def judged(file, spark_shell, out):
