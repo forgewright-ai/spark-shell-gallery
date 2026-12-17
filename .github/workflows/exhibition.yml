@@ -1,0 +1,34 @@
+# What the next exhibition release is made of. The branch `exhibitions` holds data alone, so no
+# workflow runs from it: this one is started by hand on main, whose tools check the branch whole
+# and print its tree's id. No id is printed when one file is not as it should be.
+#
+# It signs nothing and pushes nothing. The owner's tag, exhibition-vN, is made off GitHub, on his
+# word, and only when the tree's id is the one printed here.
+name: exhibition
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tree:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: main's tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+      - name: the exhibitions, as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          ref: refs/heads/exhibitions
+          path: exhibitions
+          persist-credentials: false
+      - name: spark-shell at its pinned, signed tag
+        run: sh main/tools/spark-shell.sh "$RUNNER_TEMP/spark-shell"
+      - name: every file checked, then the tree's id
+        run: |
+          set -o pipefail
+          sh main/tools/exhibition.sh exhibitions "$RUNNER_TEMP/spark-shell" | tee -a "$GITHUB_STEP_SUMMARY"

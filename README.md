@@ -4,14 +4,14 @@ Themes and wallpapers for [spark-shell](https://github.com/forgewright-ai/spark-
 made by the people who use it and reviewed before they ship.
 
     spark-shell theme gallery          what the gallery offers now
-    spark-shell theme install NAME     one put in place and used
+    spark-shell theme install NAME     one saved, your look as it was
 
 `theme install` takes the gallery's newest release that a key in spark-shell's
 `allowed-signers` signed: the key that signs spark-shell's own releases. It checks every
 file of the theme or wallpaper against `index.tsv` in that release, its size and its
 sha256, and holds the data to the format below before it keeps anything. It never takes a
 release older than one it has seen. A theme lands with your saved themes
-(`spark-shell theme NAME` brings it back); a wallpaper lands in
+(`spark-shell theme NAME` uses it); a wallpaper lands in
 `~/.local/share/spark-shell/gallery`.
 
 The gallery is data alone. No SVG, GIF, font or script, no link, nothing executable, and
@@ -67,6 +67,24 @@ A person's theme arrives as one file, `published/NAME.spark-theme`, written by
 spark-shell: settings, colors and three still pictures at most.
 [PUBLISH.md](PUBLISH.md) says how to offer one and what happens next. `themes/` and
 `wallpapers/` hold the Gallery's own ([CREDITS.md](CREDITS.md)).
+
+## Exhibitions
+
+An exhibition is a set of works the Gallery curates. Its works are large, so they stand on
+a branch of their own, `exhibitions`, which holds data alone and which the owner alone
+changes: `curation.json` says what each exhibition is, `exhibitions.tsv` names every file
+with its sha256 and size, `works/NAME/` holds a work and `posters/NAME.jpg` its small
+picture. A look at the Gallery fetches the small files and leaves the rest.
+
+    ffmpeg -i NAME-landscape-1.jpg -vf scale=960:540 -q:v 12 poster.jpg
+    python3 tools/exhibition.py hang ROOT SPARK_SHELL FOLDER poster.jpg
+    python3 tools/exhibition.py list ROOT > ROOT/exhibitions.tsv
+    sh tools/exhibition.sh ROOT SPARK_SHELL
+
+`ROOT` is a checkout of that branch, `SPARK_SHELL` one of spark-shell, `FOLDER` the work.
+The last line checks every file and prints the tree's id, as the `exhibition` workflow
+does on GitHub. A release of it is a tag `exhibition-vN`, whose message opens with
+`spark-shell-gallery exhibition-vN`, signed as below and only when both ids are the same.
 
 ## Review and releases
 
