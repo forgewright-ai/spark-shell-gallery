@@ -14,7 +14,8 @@ ROOT is a checkout of that branch, and data alone:
 
 A look at the Gallery fetches the files under SMALL bytes and leaves the rest, which are fetched
 when a person keeps a work. SPARK_SHELL is a checkout at a signed tag: its lib/look.py reads and
-cleans every picture, and its gallery/core/ours.tsv names every moving picture of ours. The release's tree is this branch's own, so its tag, exhibition-vN, is signed
+cleans every picture, and a file its gallery/core/ours.tsv names is here as it is there: this list may
+add a moving picture of ours, never change one. The release's tree is this branch's own, so its tag, exhibition-vN, is signed
 only when the tree's id is the one the check on main printed.
 """
 import hashlib
@@ -56,9 +57,10 @@ def look(spark_shell, *words):
 
 
 def ours(spark_shell):
-    """-> {(SHA256, BYTES)} of the moving pictures spark-shell knows as ours: an install takes no other."""
+    """-> {(WORK, FILE): (SHA256, BYTES)} of the moving pictures spark-shell itself knows as ours."""
     with open(os.path.join(spark_shell, "gallery", "core", "ours.tsv"), encoding="ascii") as fh:
-        return {tuple(line.split("\t")[:2]) for line in fh.read().splitlines() if not line.startswith("#")}
+        rows = [line.split("\t") for line in fh.read().splitlines() if not line.startswith("#")]
+    return {(work, file): (sha256, int(size)) for sha256, size, work, file in rows}
 
 
 def curation(root):
@@ -188,15 +190,17 @@ def file_findings(root, spark_shell, work, path):
     if failed:
         yield "%s: %s" % (path, said)
         return
-    if how in ("loop", "reel") and (hashlib.sha256(read(full)).hexdigest(), str(os.path.getsize(full))) not in ours(spark_shell):
-        yield "%s is not in spark-shell's ours.tsv" % path
+    data = read(full)
+    this = (hashlib.sha256(data).hexdigest(), len(data))
+    if ours(spark_shell).get((work, part), this) != this:
+        yield "%s is not as spark-shell's ours.tsv names it" % path
         return
     if poster and (said.split()[0] != "jpeg" or any(int(side) > limit for side, limit in zip(said.split()[1:], POSTER_SIZE))):
         yield "%s is not a JPEG of %dx%d at most" % ((path,) + POSTER_SIZE)
     with tempfile.TemporaryDirectory() as folder:
         again = os.path.join(folder, part)
         failed, said = look(spark_shell, "bare", full, again)
-        if failed or read(again) != read(full):
+        if failed or read(again) != data:
             yield "%s carries metadata: hang it again" % path
 
 

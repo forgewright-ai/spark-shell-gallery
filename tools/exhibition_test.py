@@ -101,7 +101,7 @@ CASES = (   # what is spoiled, how, and the words the check must say
     ("a look whose bytes changed and the list did not", changed("works/%s/look.env" % WORK, lambda d: d + b"\n", again=False), "exhibitions.tsv does not name the files as they are"),
     ("a file the list does not name", changed("exhibitions.tsv", lambda d: d.rsplit(b"\n", 2)[0] + b"\n", again=False), "exhibitions.tsv does not name the files as they are"),
     ("a size the list says wrong", changed("exhibitions.tsv", lambda d: d.replace(b"\t%d\n" % len(POSTER), b"\t9\n"), again=False), "exhibitions.tsv does not name the files as they are"),
-    ("a moving picture spark-shell does not know as ours", changed(REEL, flipped), "is not in spark-shell's ours.tsv"),
+    ("a moving picture spark-shell knows as ours, with another byte", changed(REEL, flipped), "is not as spark-shell's ours.tsv names it"),
     ("a picture that carries a comment", changed(STILL, noted), "which a still picture has not"),
     ("a link in a picture's place", linked, "is a link or a device"),
     ("a file that can be run", added("works/%s/look.env" % WORK, b"FORMAT=2\n", 0o755), "can be run"),
@@ -126,6 +126,17 @@ def main(argv):
         said = run("sh", HERE + "/exhibition.sh", good, spark_shell).stdout
         tree = git(good, "rev-parse", "HEAD^{tree}").stdout.strip()
         wrong += told("the good tree, and its id", said.startswith("exhibition: ok\ntree %s\n" % tree), said)
+        new = os.path.join(folder, "new")
+        shutil.copytree(good, new)
+        shutil.copy(os.path.join(new, REEL), os.path.join(new, REEL.replace("open", "close")))
+        known = os.path.join(folder, "known")   # a spark-shell that does not know the second reel: the list here adds it
+        shutil.copytree(spark_shell, known, ignore=shutil.ignore_patterns(".git", "*.mp4", "*.webp"))
+        kept = [line for line in read(os.path.join(known, "gallery/core/ours.tsv")).splitlines(True) if b"-dialog-close" not in line]
+        write(os.path.join(known, "gallery/core/ours.tsv"), b"".join(kept))
+        listed(new)
+        commit(new)
+        said = run("sh", HERE + "/exhibition.sh", new, known).stdout
+        wrong += told("a moving picture spark-shell does not know yet", said.startswith("exhibition: ok\ntree "), said)
         for what, spoil, reason in CASES:
             root = os.path.join(folder, "case")
             shutil.copytree(good, root)
