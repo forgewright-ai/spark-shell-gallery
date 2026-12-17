@@ -42,6 +42,7 @@ jobs:
         run: |
           python3 -I -B tree/tools/judge_test.py "$RUNNER_TEMP/spark-shell"
           python3 -I -B tree/tools/submitted_test.py "$RUNNER_TEMP/spark-shell"
+          python3 -I -B tree/tools/exhibition_test.py "$RUNNER_TEMP/spark-shell"
       - name: a pull request from a fork adds one theme file and nothing else
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
         env:
