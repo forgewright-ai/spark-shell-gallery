@@ -1,6 +1,6 @@
 # spark-shell gallery
 
-Themes and wallpapers for [spark-shell](https://github.com/forgewright-ai/spark-shell),
+Themes and wallpapers for [spark-shell](https://github.com/forgewright-ai/sks),
 made by the people who use it and reviewed before they ship.
 
     spark-shell theme gallery          what the gallery offers now
